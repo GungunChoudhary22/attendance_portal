@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Portal</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to bottom right, #4b6cb7, #182848);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: white;
+            background-image: url('https://via.placeholder.com/1500x1000?text=Student+Portal+Background');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+            padding: 30px;
+            width: 90%;
+            max-width: 420px;
+            color: #333;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #2d2d2d;
+        }
+
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 14px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            box-sizing: border-box;
+            box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        input:focus {
+            border-color: #4b6cb7;
+            box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.2);
+            outline: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 8px 12px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .download-btn {
+            background: linear-gradient(to right, #ff416c, #ff4b2b);
+            margin-top: 10px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: block;
+        }
+
+        .modal p {
+            margin: 0 0 20px;
+        }
+
+        .modal button {
+            background: linear-gradient(to right, #28a745, #218838);
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            display: none;
+        }
+
+        .overlay.active {
+            display: block;
+        }
+    </style> -->
+</head>
+
+<body>
+    <div class="container">
+        <h2 style="font-weight: bold; text-decoration: underline; font-family: 'Arial', sans-serif; color: #333; text-align: center; margin: 10px 0; padding-bottom: 5px;">
+            Attendance Portal
+          </h2>
+          <!-- <div style="text-align: center;">
+            <h2 style="
+              font-weight: bold;
+              text-decoration: underline;
+              font-family: 'Arial', sans-serif;
+              display: inline-block;
+              margin: 15px auto;
+              padding: 12px 24px;
+              border-radius: 6px;
+              background: linear-gradient(45deg, #ff9a9e, #fad0c4, #fbc2eb, #a18cd1);
+              background-size: 300% 300%;
+              animation: gradientBG 8s ease infinite;
+              color: black;
+              text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+              min-width: 250px;
+            ">
+              Attendance Portal
+            </h2>
+          </div> -->
+
+        <!-- Subject Dropdown -->
+        <select id="subject" required>
+            <option value="">Select Subject</option>
+            <option value="CC">CC</option>
+            <option value="IOT">IOT</option>
+            <option value="CLOUD">CLOUD</option>
+            <option value="ISS">ISS</option>
+        </select>
+
+        <!-- Group Dropdown -->
+        <select id="group" required>
+            <option value="">Select Group</option>
+            <option value="C1">C1</option>
+            <option value="C2">C2</option>
+        </select>
+
+        <!-- Student Name and RegNo -->
+        <input type="text" id="studentName" placeholder="Enter Student Name" required>
+        <input type="text" id="regNo" placeholder="Enter Registration No (Alphanumeric)" required>
+        <button id="addAttendanceBtn">Add Attendance</button>
+
+        <h2>Download CSV FILE</h2>
+        <input type="text" id="teacherMobile" placeholder="Enter Mobile No." required>
+        <select id="crSubject" required>
+            <option value="">Select Subject</option>
+            <option value="CC">CC</option>
+            <option value="IOT">IOT</option>
+            <option value="CLOUD">CLOUD</option>
+            <option value="ISS">ISS</option>
+        </select>
+        <button class="download-btn" id="downloadBtn">Download Attendance Sheet (CSV)</button><br><br>
+        <p style="font-family: 'Arial', sans-serif; font-weight: bold; text-align: right; font-style: italic; margin: 0; padding: 5px; color: #333;">
+            - GUNGUN CHOUDHARY
+          </p>
+    </div>
+
+    <div class="overlay" id="overlay"></div>
+    <div class="modal" id="modal">
+        <p id="modalMessage">Message goes here...</p>
+        <button onclick="closeModal()">OK</button>
+    </div>
+
+    <!-- <script type="module">
+
+        // Import Firebase SDK
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
+        import { getDatabase, ref, set, update, get } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-database.js";
+
+        // Your web app's Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyBoJ9YrcaVmRjy0xaPunZoF8miJ1XAqLLc",
+            authDomain: "attendance-section-b.firebaseapp.com",
+            databaseURL: "https://attendance-section-b-default-rtdb.firebaseio.com",
+            projectId: "attendance-section-b",
+            storageBucket: "attendance-section-b.appspot.com",
+            messagingSenderId: "135833614198",
+            appId: "1:135833614198:web:80c00b2629c3fc9575ec57",
+            measurementId: "G-9S1ZDSV4NF"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        // Helper functions
+        function showModal(message) {
+            document.getElementById("modalMessage").textContent = message;
+            document.getElementById("modal").classList.add("active");
+            document.getElementById("overlay").classList.add("active");
+        }
+
+        function closeModal() {
+            document.getElementById("modal").classList.remove("active");
+            document.getElementById("overlay").classList.remove("active");
+        }
+
+        function getCurrentDate() {
+            let today = new Date();
+            let dd = String(today.getDate()).padStart(2, '0');
+            let mm = String(today.getMonth() + 1).padStart(2, '0');
+            let yyyy = today.getFullYear();
+            return yyyy + '-' + mm + '-' + dd;
+        }
+
+        // Add student attendance record
+        function addRecord() {
+            let studentName = document.getElementById("studentName").value;
+            let regNo = document.getElementById("regNo").value;
+            let subject = document.getElementById("subject").value;
+            let group = document.getElementById("group").value;
+
+            let attendanceDate = getCurrentDate();
+
+            if (studentName === "" || regNo === "" || subject === "" || group === "") {
+                alert("Please fill in all fields.");
+                return;
+            }
+
+            let attendanceRef = ref(db, 'attendance/' + attendanceDate + '/' + subject);
+            update(attendanceRef, {
+                [group + '_' + regNo]: {
+                    studentName: studentName,
+                    regNo: regNo,
+                    date: attendanceDate,
+                    group: group
+                }
+            }).then(() => {
+                alert("Attendance added successfully!");
+                document.getElementById("studentName").value = "";
+                document.getElementById("regNo").value = "";
+                document.getElementById("subject").value = "";
+                document.getElementById("group").value = "";
+            }).catch((error) => {
+                console.error("Error adding attendance: ", error);
+            });
+        }
+
+        // Add event listener for adding attendance
+        document.getElementById("addAttendanceBtn").addEventListener("click", addRecord);
+
+
+        const userRoles = {
+            "9462570484": "teacher",//IOT
+            "7827167154": "teacher",//CC
+            "37063801357": "teacher",//ISS
+            "9991624305": "CR", // Add actual CR mobile numbers
+            "8905487243": "CR",
+            "8209349602": "CR"
+        };
+
+        // Authenticate and download attendance (CSV)
+        function authenticateAndDownloadCSV() {
+            let enteredMobile = document.getElementById("teacherMobile").value;
+            let currentDate = getCurrentDate();
+
+            if (userRoles.hasOwnProperty(enteredMobile)) {
+                let role = userRoles[enteredMobile];
+                let subject = (role === "teacher") ? getSubjectByMobile(enteredMobile) : document.getElementById("crSubject").value;
+
+                if (role === "teacher" || (role === "CR" && subject)) {
+                    let attendanceRef = ref(db, 'attendance/' + currentDate + '/' + subject);
+                    get(attendanceRef).then((snapshot) => {
+                        if (snapshot.exists()) {
+                            downloadCSV(subject, snapshot.val(), currentDate);
+                        } else {
+                            alert("No attendance records found for the subject: " + subject);
+                        }
+                    }).catch((error) => {
+                        console.error("Error getting attendance data: ", error);
+                    });
+                } else {
+                    alert("CRs must select a subject.");
+                }
+            } else {
+                alert("Unauthorized access! Only teachers or CRs can download the attendance sheet.");
+            }
+        }
+
+        // Add event listener for downloading CSV attendance
+        document.getElementById("downloadBtn").addEventListener("click", authenticateAndDownloadCSV);
+
+        // Function to get subject by teacher's mobile
+        function getSubjectByMobile(mobile) {
+            const teacherSubjectMap = {
+                "9462570484": "IOT",//IOT
+                "7827167154": "CC",//CC
+                "37063801357": "ISS",//ISS
+                // "8219076196": "CG",
+                // "7733833128": "AI"
+            };
+            return teacherSubjectMap[mobile];
+        }
+
+        // Download attendance CSV file
+        function downloadCSV(subject, data, date) {
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "Date,Group,Student Name,Registration No.\r\n";
+
+            Object.values(data).forEach(record => {
+                csvContent += `${record.date},${record.group},${record.studentName},${record.regNo}\r\n`;
+            });
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `attendance_${subject}_${date}.csv`);
+            document.body.appendChild(link); // Required for Firefox
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Download All Attendance Data Button Event Listener
+        document.getElementById("downloadMainFileBtn").addEventListener("click", function () {
+            // Add your logic to download all attendance data in Excel
+            alert("Download All Attendance Data (Excel) functionality not yet implemented.");
+        });
+
+        // CR Direct Download Button Event Listener
+        document.getElementById("crDownloadBtn").addEventListener("click", function () {
+            let enteredMobile = document.getElementById("teacherMobile").value;
+            let currentDate = getCurrentDate();
+
+            if (userRoles[enteredMobile] === "CR") {
+                let subject = document.getElementById("crSubject").value;
+
+                if (subject) {
+                    let attendanceRef = ref(db, 'attendance/' + currentDate + '/' + subject);
+                    get(attendanceRef).then((snapshot) => {
+                        if (snapshot.exists()) {
+                            downloadCSV(subject, snapshot.val(), currentDate);
+                        } else {
+                            alert("No attendance records found for the subject: " + subject);
+                        }
+                    }).catch((error) => {
+                        console.error("Error getting attendance data: ", error);
+                    });
+                } else {
+                    alert("Please select a subject.");
+                }
+            } else {
+                alert("Unauthorized access! Only CRs can download the attendance sheet.");
+            }
+        });
+    </script> -->
+    <script type="module" src="script.js"></script>
+</body>
+
+</html>
